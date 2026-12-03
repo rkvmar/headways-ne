@@ -423,6 +423,9 @@ func scanTable(path string, fn func(rec []string, col map[string]int)) error {
 	if err != nil {
 		return err
 	}
+	if len(header) > 0 {
+		header[0] = strings.TrimPrefix(header[0], "\ufeff")
+	}
 	col := make(map[string]int, len(header))
 	for i, h := range header {
 		col[h] = i

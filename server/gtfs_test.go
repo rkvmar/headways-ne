@@ -1,6 +1,8 @@
 package server
 
 import (
+	"os"
+	"path/filepath"
 	"testing"
 	"time"
 )
@@ -48,6 +50,22 @@ func TestGTFSTimes(t *testing.T) {
 	}
 	if got := parseGTFSSeconds(""); got != -1 {
 		t.Fatalf("got %d", got)
+	}
+}
+
+func TestScanTableStripsBOM(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "trips.txt")
+	if err := os.WriteFile(path, []byte("\ufefftrip_id,route_id\n1950577,16462\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	var got string
+	if err := scanTable(path, func(rec []string, col map[string]int) {
+		got = field(rec, col, "trip_id")
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if got != "1950577" {
+		t.Fatalf("got %q, want %q", got, "1950577")
 	}
 }
 

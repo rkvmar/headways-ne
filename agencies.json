@@ -116,6 +116,42 @@
         "CapeFlyer": "CF",
         "Mattapan": "MP"
       }
+    },
+    {
+      "id": "RIPTA",
+      "name": "Rhode Island Public Transit Authority",
+      "short_name": "RIPTA",
+      "timezone": "America/New_York",
+      "colors": {
+        "default": "#66C7C7"
+      }
+    },
+    {
+      "id": "CTTRANSIT",
+      "name": "Connecticut Transit",
+      "short_name": "CTtransit",
+      "timezone": "America/New_York",
+      "colors": {
+        "default": "#005EB8"
+      }
+    },
+    {
+      "id": "SEPTA",
+      "name": "SEPTA",
+      "short_name": "SEPTA",
+      "timezone": "America/New_York",
+      "colors": {
+        "default": "#0097D6"
+      }
+    },
+    {
+      "id": "SEPTA_RAIL",
+      "name": "SEPTA Regional Rail",
+      "short_name": "SEPTA Rail",
+      "timezone": "America/New_York",
+      "colors": {
+        "default": "#4F758B"
+      }
     }
   ]
 }
