@@ -118,6 +118,64 @@
       }
     },
     {
+      "id": "AMTRAK",
+      "name": "Amtrak",
+      "short_name": "Amtrak",
+      "timezone": "America/New_York",
+      "colors": {
+        "default": "#003A70",
+        "routes": {
+          "88": "#0053A0",
+          "40751": "#B8232F"
+        }
+      },
+      "route_short_names": {
+        "88": "NER",
+        "40751": "Acela"
+      }
+    },
+    {
+      "id": "LIRR",
+      "name": "Long Island Rail Road",
+      "short_name": "LIRR",
+      "timezone": "America/New_York",
+      "colors": {
+        "default": "#00985F",
+        "routes": {
+          "1": "#00985F",
+          "2": "#CE8E00",
+          "3": "#00AF3F",
+          "4": "#A626AA",
+          "5": "#00B2A9",
+          "6": "#FF6319",
+          "7": "#6E3219",
+          "8": "#00A1DE",
+          "9": "#C60C30",
+          "10": "#006EC7",
+          "11": "#60269E",
+          "12": "#4D5357",
+          "13": "#A626AA"
+        }
+      }
+    },
+    {
+      "id": "MNR",
+      "name": "Metro-North Railroad",
+      "short_name": "Metro-North",
+      "timezone": "America/New_York",
+      "colors": {
+        "default": "#0039A6",
+        "routes": {
+          "1": "#009B3A",
+          "2": "#0039A6",
+          "3": "#EE0034",
+          "4": "#EE0034",
+          "5": "#EE0034",
+          "6": "#EE0034"
+        }
+      }
+    },
+    {
       "id": "RIPTA",
       "name": "Rhode Island Public Transit Authority",
       "short_name": "RIPTA",
@@ -141,7 +199,63 @@
       "short_name": "SEPTA",
       "timezone": "America/New_York",
       "colors": {
-        "default": "#0097D6"
+        "default": "#1A1818",
+        "routes": {
+          "BLVDDIR": "#003E53",
+          "L1": "#0097D6",
+          "L1_OWL": "#0097D6",
+          "LUCYGR": "#00A239",
+          "FOX_BUS": "#4F758B",
+          "NOR_BUS": "#4F758B",
+          "WTR_BUS": "#4F758B",
+          "T1": "#5A960A",
+          "T2": "#5A960A",
+          "T3": "#5A960A",
+          "T4": "#5A960A",
+          "T5": "#5A960A",
+          "T_BUS": "#5A960A",
+          "M1": "#5F249F",
+          "M1_BUS": "#5F249F",
+          "D1": "#DC2E6B",
+          "D1_BUS": "#DC2E6B",
+          "D2": "#DC2E6B",
+          "D2_BUS": "#DC2E6B",
+          "LUCYGO": "#ECAF3B",
+          "3": "#EF3340",
+          "6": "#EF3340",
+          "17": "#EF3340",
+          "18": "#EF3340",
+          "21": "#EF3340",
+          "23": "#EF3340",
+          "25": "#EF3340",
+          "33": "#EF3340",
+          "46": "#EF3340",
+          "47": "#EF3340",
+          "48": "#EF3340",
+          "51": "#EF3340",
+          "52": "#EF3340",
+          "56": "#EF3340",
+          "57": "#EF3340",
+          "58": "#EF3340",
+          "60": "#EF3340",
+          "63": "#EF3340",
+          "64": "#EF3340",
+          "66": "#EF3340",
+          "70": "#EF3340",
+          "79": "#EF3340",
+          "82": "#EF3340",
+          "108": "#EF3340",
+          "113": "#EF3340",
+          "B1": "#F26100",
+          "B1_OWL": "#F26100",
+          "B2": "#F26100",
+          "B3": "#F26100",
+          "G1": "#FFD700"
+        }
+      },
+      "route_short_names": {
+        "LUCYGR": "LCGR",
+        "LUCYGO": "LCGO"
       }
     },
     {

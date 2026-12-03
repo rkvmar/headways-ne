@@ -11,25 +11,14 @@ import (
 	"headways-server-template/server"
 )
 
-var feedURLs = []string{
-	"https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs",
-	"https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs-ace",
-	"https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs-bdfm",
-	"https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs-g",
-	"https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs-jz",
-	"https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs-l",
-	"https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs-nqrw",
-	"https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs-si",
-}
-
 func (a *Agency) Poll(ctx context.Context, g *server.GTFS, feed *server.Feed) error {
 	type result struct {
 		msg *gtfs.FeedMessage
 		err error
 	}
-	results := make([]result, len(feedURLs))
+	results := make([]result, len(a.feedURLs))
 	var wg sync.WaitGroup
-	for i, url := range feedURLs {
+	for i, url := range a.feedURLs {
 		wg.Add(1)
 		go func(i int, url string) {
 			defer wg.Done()
@@ -62,7 +51,9 @@ func (a *Agency) Poll(ctx context.Context, g *server.GTFS, feed *server.Feed) er
 	}
 
 	now := time.Now()
-	vehicles, predictions := process(g, msgs, now)
+	vehicles, predictions := process(g, msgs, now, func(desc *gtfs.TripDescriptor, date string, stops []string) string {
+		return a.matchTrip(g, desc, date, stops)
+	})
 	feed.Set(vehicles, predictions, now)
 	return nil
 }
