@@ -1,6 +1,15 @@
 {
   "apiVersion": "v1",
-  "name": "Headways Server Template",
-  "features": ["vehicles", "trips", "stops", "predictions"],
-  "defaultView": { "lat": 40.7527, "lng": -73.9772, "zoom": 11 }
+  "name": "Headways Northeast",
+  "features": [
+    "vehicles",
+    "trips",
+    "stops",
+    "predictions"
+  ],
+  "defaultView": {
+    "lat": 40.7527,
+    "lng": -73.9772,
+    "zoom": 11
+  }
 }

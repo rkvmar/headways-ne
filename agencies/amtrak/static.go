@@ -92,8 +92,6 @@ func unzip(path, dir string) error {
 	return os.Rename(tmp, dir)
 }
 
-// filterGTFS keeps only Acela and Northeast Regional, so the agency does not
-// advertise every Amtrak route in the client.
 func filterGTFS(dir string) error {
 	keepRoutes := map[string]bool{"88": true, "40751": true}
 	if err := filterRows(filepath.Join(dir, "routes.txt"), func(rec []string, col map[string]int) bool {

@@ -27,7 +27,7 @@ func get(ctx context.Context, url string) ([]byte, error) {
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("%s: %s", url, resp.Status)
+		return nil, fmt.Errorf("%s: %s", strings.Split(url, "?")[0], resp.Status)
 	}
 	return io.ReadAll(resp.Body)
 }

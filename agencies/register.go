@@ -7,4 +7,5 @@ import (
 	_ "headways-server-template/agencies/mta"
 	_ "headways-server-template/agencies/ripta"
 	_ "headways-server-template/agencies/septa"
+	_ "headways-server-template/agencies/wmata"
 )

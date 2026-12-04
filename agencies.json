@@ -6,7 +6,7 @@
       "short_name": "MTA",
       "timezone": "America/New_York",
       "colors": {
-        "default": "#0062CF",
+        "default": "#0f61a9",
         "routes": {
           "1": "#D82233",
           "2": "#D82233",
@@ -36,6 +36,15 @@
           "S": "#7C858C",
           "SIR": "#0078C6"
         }
+      }
+    },
+    {
+      "id": "MTA_BUS",
+      "name": "MTA New York City Bus",
+      "short_name": "MTA Bus",
+      "timezone": "America/New_York",
+      "colors": {
+        "default": "#0f61a9"
       }
     },
     {
@@ -123,11 +132,7 @@
       "short_name": "Amtrak",
       "timezone": "America/New_York",
       "colors": {
-        "default": "#003A70",
-        "routes": {
-          "88": "#0053A0",
-          "40751": "#B8232F"
-        }
+        "default": "#003A70"
       },
       "route_short_names": {
         "88": "NER",
@@ -265,6 +270,15 @@
       "timezone": "America/New_York",
       "colors": {
         "default": "#4F758B"
+      }
+    },
+    {
+      "id": "WMATA",
+      "name": "Washington Metropolitan Area Transit Authority",
+      "short_name": "WMATA",
+      "timezone": "America/New_York",
+      "colors": {
+        "default": "#0066CC"
       }
     }
   ]

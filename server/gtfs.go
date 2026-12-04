@@ -135,8 +135,8 @@ func LoadGTFS(dir string) (*GTFS, error) {
 		if id == "" {
 			return
 		}
-		lat, _ := strconv.ParseFloat(field(rec, col, "stop_lat"), 64)
-		lon, _ := strconv.ParseFloat(field(rec, col, "stop_lon"), 64)
+		lat, _ := strconv.ParseFloat(strings.TrimSpace(field(rec, col, "stop_lat")), 64)
+		lon, _ := strconv.ParseFloat(strings.TrimSpace(field(rec, col, "stop_lon")), 64)
 		g.Stops[id] = &Stop{
 			ID: id, Name: field(rec, col, "stop_name"),
 			Parent: field(rec, col, "parent_station"), Lat: lat, Lon: lon,

@@ -27,6 +27,7 @@ func init() {
 	server.Register(newSubway())
 	server.Register(newLIRR())
 	server.Register(newMNR())
+	server.Register(newBus())
 }
 
 type Agency struct {
@@ -145,7 +146,11 @@ func (a *Agency) LoadStatic(ctx context.Context) (*server.GTFS, error) {
 	staticMu.Lock()
 	defer staticMu.Unlock()
 
-	if err := ensureStatic(ctx, a.dir, a.gtfsURL); err != nil {
+	load := func() error { return ensureStatic(ctx, a.dir, a.gtfsURL) }
+	if a.id == busID {
+		load = func() error { return ensureBusStatic(ctx, a.dir) }
+	}
+	if err := load(); err != nil {
 		if _, statErr := os.Stat(filepath.Join(a.dir, "trips.txt")); statErr != nil {
 			return nil, err
 		}
@@ -155,7 +160,9 @@ func (a *Agency) LoadStatic(ctx context.Context) (*server.GTFS, error) {
 	if err != nil {
 		return nil, err
 	}
-	if a.id == mnrID {
+	if a.id == busID {
+		styleBusRoutes(g)
+	} else if a.id == mnrID {
 		trimShapes(g)
 	}
 	return g, nil
