@@ -40,6 +40,10 @@ type App struct {
 	dir      string
 	runtimes []*Runtime
 	mu       sync.RWMutex
+
+	routeMu  sync.Mutex
+	routeNet *routeNetwork
+	routeKey string
 }
 
 var currentApp *App
@@ -106,6 +110,7 @@ func (a *App) runtimesSnapshot() []*Runtime {
 func (a *App) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/api", a.handleGraphQL)
+	mux.HandleFunc("GET /routes", a.handleRoutes)
 	mux.HandleFunc("/server.json", func(w http.ResponseWriter, r *http.Request) {
 		a.serveFile(w, "server.json")
 	})
