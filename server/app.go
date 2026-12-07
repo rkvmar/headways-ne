@@ -3,12 +3,17 @@ package server
 import (
 	"context"
 	"log"
+	"math/rand"
 	"net/http"
 	"os"
 	"path/filepath"
 	"sync"
 	"time"
 )
+
+// staticLoadConcurrency keeps the big feeds from starving each other's 60s
+// HTTP timeout while a fresh deploy downloads everything at once.
+const staticLoadConcurrency = 3
 
 type Agency interface {
 	ID() string
@@ -40,6 +45,7 @@ type App struct {
 	dir      string
 	runtimes []*Runtime
 	mu       sync.RWMutex
+	loadSem  chan struct{}
 
 	routeMu  sync.Mutex
 	routeNet *routeNetwork
@@ -49,7 +55,7 @@ type App struct {
 var currentApp *App
 
 func New(dir string) *App {
-	a := &App{dir: dir}
+	a := &App{dir: dir, loadSem: make(chan struct{}, staticLoadConcurrency)}
 	currentApp = a
 	return a
 }
@@ -59,14 +65,14 @@ func (a *App) Start(ctx context.Context) {
 	agencies := append([]Agency(nil), registry...)
 	registryMu.Unlock()
 
-	for _, agency := range agencies {
-		go a.runAgency(ctx, agency)
+	for i, agency := range agencies {
+		go a.runAgency(ctx, agency, time.Duration(i)*1500*time.Millisecond)
 	}
 }
 
-func (a *App) runAgency(ctx context.Context, agency Agency) {
+func (a *App) runAgency(ctx context.Context, agency Agency, stagger time.Duration) {
 	log.Printf("%s: loading static GTFS", agency.ID())
-	g, err := agency.LoadStatic(ctx)
+	g, err := a.loadStatic(ctx, agency)
 	if err != nil {
 		log.Printf("%s: static GTFS: %v", agency.ID(), err)
 		return
@@ -87,18 +93,68 @@ func (a *App) runAgency(ctx context.Context, agency Agency) {
 		}
 		log.Printf("%s: polled in %s", agency.ID(), time.Since(start).Round(time.Millisecond))
 	}
-	poll()
 
-	ticker := time.NewTicker(agency.PollInterval())
-	defer ticker.Stop()
+	// Spread the first poll, then jitter each cycle so agencies that share an
+	// interval never stay in lockstep.
+	if !sleep(ctx, stagger) {
+		return
+	}
+	poll()
+	for {
+		if !sleep(ctx, jitter(agency.PollInterval())) {
+			return
+		}
+		poll()
+	}
+}
+
+// loadStatic retries with backoff; a failed download on a fresh deploy used to
+// leave that agency missing until the next restart.
+func (a *App) loadStatic(ctx context.Context, agency Agency) (*GTFS, error) {
+	wait := 30 * time.Second
 	for {
 		select {
+		case a.loadSem <- struct{}{}:
 		case <-ctx.Done():
-			return
-		case <-ticker.C:
-			poll()
+			return nil, ctx.Err()
+		}
+		g, err := agency.LoadStatic(ctx)
+		<-a.loadSem
+		if err == nil {
+			return g, nil
+		}
+		if ctx.Err() != nil {
+			return nil, err
+		}
+		log.Printf("%s: static GTFS: %v (retrying in %s)", agency.ID(), err, wait)
+		if !sleep(ctx, wait) {
+			return nil, err
+		}
+		if wait < 10*time.Minute {
+			wait *= 2
 		}
 	}
+}
+
+func sleep(ctx context.Context, d time.Duration) bool {
+	if d <= 0 {
+		return ctx.Err() == nil
+	}
+	t := time.NewTimer(d)
+	defer t.Stop()
+	select {
+	case <-ctx.Done():
+		return false
+	case <-t.C:
+		return true
+	}
+}
+
+func jitter(d time.Duration) time.Duration {
+	if d <= 0 {
+		return d
+	}
+	return d - d/10 + time.Duration(rand.Int63n(int64(d/5)+1))
 }
 
 func (a *App) runtimesSnapshot() []*Runtime {
