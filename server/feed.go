@@ -112,12 +112,12 @@ func (g *GTFS) Departures(group *StopGroup, limit int, after int64, feed *Feed) 
 	out := make([]Departure, 0, limit*2)
 	for _, member := range group.Members {
 		for _, ref := range g.StopTimesByStop[member] {
-			trip := g.Trips[ref.TripID]
+			trip := g.tripList[ref.Trip]
 			if trip == nil {
 				continue
 			}
-			sts := g.StopTimes[ref.TripID]
-			if ref.Index >= len(sts) {
+			sts := g.StopTimes[trip.ID]
+			if int(ref.Index) >= len(sts) {
 				continue
 			}
 			st := sts[ref.Index]
@@ -140,7 +140,7 @@ func (g *GTFS) Departures(group *StopGroup, limit int, after int64, feed *Feed) 
 					DepartureTime:      GTFSSeconds(st.Departure),
 					ArrivalTimestamp:   arrive,
 					DepartureTimestamp: depart,
-					IsLastStop:         ref.Index == len(sts)-1,
+					IsLastStop:         int(ref.Index) == len(sts)-1,
 				}
 				if feed != nil {
 					if p, ok := feed.Prediction(trip.ID, st.StopID); ok {

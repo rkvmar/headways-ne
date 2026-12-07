@@ -29,6 +29,7 @@ type Stop struct {
 
 type Trip struct {
 	ID, RouteID, ServiceID, Headsign, DirectionID, ShapeID, BlockID, ShortName string
+	index                                                                      int32
 }
 
 type StopTime struct {
@@ -38,9 +39,10 @@ type StopTime struct {
 	Departure int
 }
 
+// stopRef points into GTFS.tripList and a trip's StopTimes.
 type stopRef struct {
-	TripID string
-	Index  int
+	Trip  int32
+	Index int32
 }
 
 type ShapePoint struct{ Lat, Lon float64 }
@@ -77,6 +79,7 @@ type GTFS struct {
 	exceptions   map[string]map[string]int
 	match        map[string][]string
 	shapeByRoute map[string]string
+	tripList     []*Trip
 
 	mu     sync.Mutex
 	active map[string]map[string]bool
@@ -156,7 +159,9 @@ func LoadGTFS(dir string) (*GTFS, error) {
 			ShapeID: field(rec, col, "shape_id"), BlockID: field(rec, col, "block_id"),
 			ShortName: field(rec, col, "trip_short_name"),
 		}
+		t.index = int32(len(g.tripList))
 		g.Trips[id] = t
+		g.tripList = append(g.tripList, t)
 		key := matchKey(id)
 		g.match[key] = append(g.match[key], id)
 	}); err != nil {
@@ -171,9 +176,18 @@ func LoadGTFS(dir string) (*GTFS, error) {
 		if tripID == "" {
 			return
 		}
+		if t := g.Trips[tripID]; t != nil {
+			tripID = t.ID
+		}
+		// Share the canonical stop string; stop_times has a row per stop per trip,
+		// so retaining each CSV copy costs hundreds of MB.
+		stopID := field(rec, col, "stop_id")
+		if s := g.Stops[stopID]; s != nil {
+			stopID = s.ID
+		}
 		seq, _ := strconv.Atoi(field(rec, col, "stop_sequence"))
 		g.StopTimes[tripID] = append(g.StopTimes[tripID], StopTime{
-			StopID: field(rec, col, "stop_id"), Sequence: seq,
+			StopID: stopID, Sequence: seq,
 			Arrival:   parseGTFSSeconds(field(rec, col, "arrival_time")),
 			Departure: parseGTFSSeconds(field(rec, col, "departure_time")),
 		})
@@ -183,8 +197,12 @@ func LoadGTFS(dir string) (*GTFS, error) {
 	for id := range g.StopTimes {
 		sts := g.StopTimes[id]
 		sort.Slice(sts, func(i, j int) bool { return sts[i].Sequence < sts[j].Sequence })
+		trip := g.Trips[id]
+		if trip == nil {
+			continue
+		}
 		for i, st := range sts {
-			g.StopTimesByStop[st.StopID] = append(g.StopTimesByStop[st.StopID], stopRef{TripID: id, Index: i})
+			g.StopTimesByStop[st.StopID] = append(g.StopTimesByStop[st.StopID], stopRef{Trip: trip.index, Index: int32(i)})
 		}
 	}
 
@@ -322,14 +340,15 @@ func (g *GTFS) GroupFor(stopID string) *StopGroup {
 }
 
 func (g *GTFS) MatchTrip(rtTripID, startDate string) string {
+	rtTripID = strings.TrimPrefix(rtTripID, g.Prefix+":")
+	if _, ok := g.Trips[rtTripID]; ok {
+		return rtTripID
+	}
 	ids := g.match[rtTripID]
 	if len(ids) == 0 {
 		ids = g.match[matchKey(rtTripID)]
 	}
 	if len(ids) == 0 {
-		if _, ok := g.Trips[rtTripID]; ok {
-			return rtTripID
-		}
 		return ""
 	}
 	if startDate != "" {

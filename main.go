@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"runtime/debug"
 	"syscall"
 	"time"
 
@@ -14,6 +15,12 @@ import (
 )
 
 func main() {
+	// The loaded timetables are ~1.7 GB; keep the heap well inside a 3 GB box.
+	// GOMEMLIMIT, when set, wins.
+	if os.Getenv("GOMEMLIMIT") == "" {
+		debug.SetMemoryLimit(2500 << 20)
+	}
+
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "8081"
