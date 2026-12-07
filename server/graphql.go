@@ -5,6 +5,7 @@ import (
 	"log"
 	"net/http"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/graphql-go/graphql"
@@ -401,7 +402,7 @@ func resolveStops(p graphql.ResolveParams) (interface{}, error) {
 	for _, rt := range currentApp.runtimesSnapshot() {
 		for _, stop := range rt.GTFS.Stops {
 			out = append(out, map[string]interface{}{
-				"stop_id":   stop.ID,
+				"stop_id":   rt.GTFS.Prefixed(stop.ID),
 				"stop_name": stop.Name,
 				"stop_lat":  strconv.FormatFloat(stop.Lat, 'f', -1, 64),
 				"stop_lon":  strconv.FormatFloat(stop.Lon, 'f', -1, 64),
@@ -420,7 +421,7 @@ func resolveStopGroups(p graphql.ResolveParams) (interface{}, error) {
 				routeID = rt.GTFS.Prefixed(group.Routes[0])
 			}
 			out = append(out, map[string]interface{}{
-				"group_id":   group.ID,
+				"group_id":   rt.GTFS.Prefixed(group.ID),
 				"group_name": group.Name,
 				"stop_lat":   group.Lat,
 				"stop_lon":   group.Lon,
@@ -429,6 +430,18 @@ func resolveStopGroups(p graphql.ResolveParams) (interface{}, error) {
 		}
 	}
 	return out, nil
+}
+
+// splitAgencyID splits an "AGENCY:id" stop id. Stop ids are only unique within
+// one feed, so stopGroups hands them out prefixed and stop() uses the prefix to
+// pick the right feed when two agencies both have stop "135".
+func splitAgencyID(id string, agencyIDs []string) (agency, raw string) {
+	for _, a := range agencyIDs {
+		if strings.HasPrefix(id, a+":") {
+			return a, strings.TrimPrefix(id, a+":")
+		}
+	}
+	return "", id
 }
 
 func resolveStop(p graphql.ResolveParams) (interface{}, error) {
@@ -444,10 +457,19 @@ func resolveStop(p graphql.ResolveParams) (interface{}, error) {
 	if v, ok := p.Args["after"].(int); ok {
 		after = int64(v)
 	}
-	for _, rt := range currentApp.runtimesSnapshot() {
-		group := rt.GTFS.GroupFor(stopID)
+	runtimes := currentApp.runtimesSnapshot()
+	agencyIDs := make([]string, len(runtimes))
+	for i, rt := range runtimes {
+		agencyIDs[i] = rt.Agency.ID()
+	}
+	wantAgency, id := splitAgencyID(stopID, agencyIDs)
+	for _, rt := range runtimes {
+		if wantAgency != "" && rt.Agency.ID() != wantAgency {
+			continue
+		}
+		group := rt.GTFS.GroupFor(id)
 		if group == nil {
-			if stop, ok := rt.GTFS.Stops[stopID]; ok {
+			if stop, ok := rt.GTFS.Stops[id]; ok {
 				group = &StopGroup{ID: stop.ID, Name: stop.Name, Lat: stop.Lat, Lon: stop.Lon, Members: []string{stop.ID}}
 			}
 		}
@@ -455,7 +477,7 @@ func resolveStop(p graphql.ResolveParams) (interface{}, error) {
 			continue
 		}
 		return map[string]interface{}{
-			"stop_id":    group.ID,
+			"stop_id":    rt.GTFS.Prefixed(group.ID),
 			"stop_name":  group.Name,
 			"stop_lat":   strconv.FormatFloat(group.Lat, 'f', -1, 64),
 			"stop_lon":   strconv.FormatFloat(group.Lon, 'f', -1, 64),

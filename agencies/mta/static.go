@@ -14,14 +14,26 @@ import (
 
 var httpClient = &http.Client{Timeout: 60 * time.Second}
 
+// Static GTFS archives are tens of MB and the bus feed downloads six of them;
+// the realtime timeout is too short for that on a slow host.
+var staticClient = &http.Client{Timeout: 10 * time.Minute}
+
 func get(ctx context.Context, url string) ([]byte, error) {
+	return fetch(ctx, httpClient, url)
+}
+
+func getStatic(ctx context.Context, url string) ([]byte, error) {
+	return fetch(ctx, staticClient, url)
+}
+
+func fetch(ctx context.Context, client *http.Client, url string) ([]byte, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
 		return nil, err
 	}
 	req.Header.Set("User-Agent", "Mozilla/5.0 (compatible; headways-template)")
 	req.Header.Set("Accept", "*/*")
-	resp, err := httpClient.Do(req)
+	resp, err := client.Do(req)
 	if err != nil {
 		return nil, err
 	}
@@ -33,7 +45,7 @@ func get(ctx context.Context, url string) ([]byte, error) {
 }
 
 func downloadAndUnzip(ctx context.Context, url, dir string) error {
-	data, err := get(ctx, url)
+	data, err := getStatic(ctx, url)
 	if err != nil {
 		return err
 	}

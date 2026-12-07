@@ -112,7 +112,7 @@ func ensureBusStatic(ctx context.Context, dir string) error {
 		return first
 	}
 	for _, u := range busGTFSURLs {
-		data, err := get(ctx, u)
+		data, err := getStatic(ctx, u)
 		if err != nil {
 			closeAll()
 			return err
