@@ -5,8 +5,7 @@
     "vehicles",
     "trips",
     "stops",
-    "predictions",
-    "routing"
+    "predictions"
   ],
   "defaultView": {
     "lat": 40.7527,

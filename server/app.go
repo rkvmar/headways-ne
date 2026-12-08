@@ -166,7 +166,6 @@ func (a *App) runtimesSnapshot() []*Runtime {
 func (a *App) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/api", a.handleGraphQL)
-	mux.HandleFunc("GET /routes", a.handleRoutes)
 	mux.HandleFunc("/server.json", func(w http.ResponseWriter, r *http.Request) {
 		a.serveFile(w, "server.json")
 	})
